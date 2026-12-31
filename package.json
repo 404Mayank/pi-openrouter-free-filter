@@ -1,0 +1,37 @@
+{
+  "name": "pi-openrouter-free-filter",
+  "version": "0.1.0",
+  "description": "Pi extension: filters OpenRouter models to zero-cost chat models, with thinking metadata taken from OpenRouter's own catalog.",
+  "license": "MIT",
+  "author": "404Mayank",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/404Mayank/pi-openrouter-free-filter.git"
+  },
+  "homepage": "https://github.com/404Mayank/pi-openrouter-free-filter#readme",
+  "bugs": {
+    "url": "https://github.com/404Mayank/pi-openrouter-free-filter/issues"
+  },
+  "keywords": [
+    "pi-package",
+    "pi",
+    "pi-extension",
+    "openrouter",
+    "free",
+    "models"
+  ],
+  "files": [
+    "extensions",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "pi": {
+    "extensions": [
+      "./extensions/openrouter-free-filter.ts"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*"
+  }
+}
