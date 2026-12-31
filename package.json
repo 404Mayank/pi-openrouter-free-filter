@@ -1,7 +1,7 @@
 {
   "name": "pi-openrouter-free-filter",
   "version": "0.1.0",
-  "description": "Pi extension: filters OpenRouter models to zero-cost chat models, with thinking metadata taken from OpenRouter's own catalog.",
+  "description": "Pi extension that shows only OpenRouter's free models",
   "license": "MIT",
   "author": "404Mayank",
   "repository": {
