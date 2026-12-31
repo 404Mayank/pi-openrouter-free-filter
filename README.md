@@ -35,8 +35,8 @@ Then start Pi, or run `/reload` if it's already open, and pick a model with `/mo
 
 ## Good to know
 
-- **The list is checked again every 4 hours**, when Pi is open, or right away if you change your key. A model that stops being free can stay listed until the next check, so this isn't a spending limit. To force a check, delete the `openrouter` entry in `~/.pi/agent/models-store.json` and restart Pi.
-- **If a check fails**, you keep the last list that worked, or the free models Pi already knows about.
+- **Opening `/model` refreshes the list** if it's more than 4 hours old. Within those 4 hours you get the saved list, so very recent changes may not show yet. Starting Pi does the same, and changing your key refreshes it right away. A model that stops being free can stay listed until the next refresh, so this isn't a spending limit.
+- **If a refresh fails**, you keep the last list that worked, or the free models Pi already knows about.
 - **Paid models are gone while this is installed.** A saved session or default that uses one falls back to another model.
 - **Text chat models only.** Models that output images or audio are left out, even free ones.
 - **After uninstalling**, the short list can stay until Pi next refreshes its models. `pi update --models` brings the full list back right away.
