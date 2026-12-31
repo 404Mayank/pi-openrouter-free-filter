@@ -17,16 +17,16 @@ A [Pi](https://pi.dev) extension for using OpenRouter without paying for it. Pi 
 ## Install
 
 ```sh
-pi install git:github.com/404Mayank/pi-openrouter-free-filter
+pi install npm:pi-openrouter-free-filter
 ```
 
 Then start Pi, or run `/reload` if it's already open, and pick a model with `/model`.
 
-**Update:** `pi update git:github.com/404Mayank/pi-openrouter-free-filter`
+**Update:** `pi update npm:pi-openrouter-free-filter`
 
-**Uninstall:** `pi remove git:github.com/404Mayank/pi-openrouter-free-filter`
+**Uninstall:** `pi remove npm:pi-openrouter-free-filter`
 
-**Try it for one session** without installing: `pi -e git:github.com/404Mayank/pi-openrouter-free-filter`
+**Try it for one session** without installing: `pi -e npm:pi-openrouter-free-filter`
 
 ## Requirements
 
