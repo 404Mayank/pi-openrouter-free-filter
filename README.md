@@ -1,16 +1,18 @@
 # pi-openrouter-free-filter
 
-**OpenRouter for Pi, showing only zero-cost chat models — with thinking levels read from OpenRouter's catalog.**
+**Only see OpenRouter's free models.**
 
-[![Pi tested on 1.12.0](https://img.shields.io/badge/Pi-tested_on_1.12.0-6b4eff)](https://pi.dev)
+[![Tested on Pi 1.12.0](https://img.shields.io/badge/Pi-tested_on_1.12.0-6b4eff)](https://pi.dev)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Pi ships a built-in `openrouter` provider that lists every chat model your key can access (435 in the stock catalog), mostly paid. If you only use OpenRouter's free models and don't want paid ones cluttering `/model` or getting selected by accident, this extension replaces that catalog with zero-cost chat models only.
+A [Pi](https://pi.dev) extension for using OpenRouter without paying for it. Pi lists every OpenRouter chat model, more than 400 of them and mostly paid. This extension shows only the free ones in `/model` (15 when I last checked), so they're easy to find and you don't pick a paid one by accident.
 
-## Requirements
+## What it does
 
-- **Pi 1.12.0** (tested on 1.12.0; relies on Pi's provider registration and model store, so future Pi updates may need adjustments).
-- **An OpenRouter API key**, via `OPENROUTER_API_KEY`, `/login` → OpenRouter (OAuth works as usual), or `~/.pi/agent/auth.json`.
+- **Hides every model that costs anything.** A model is shown only if all of its listed prices are zero, including per-request and web search fees.
+- **Keeps up with OpenRouter.** New free models show up on their own, and ones that stop being free drop out.
+- **Shows the thinking levels each model supports**, from Pi's own data or, for models Pi doesn't know yet, from OpenRouter.
+- **Keeps your setup.** It takes the place of Pi's own `openrouter` provider, so your login and `openrouter/...` model names stay the same.
 
 ## Install
 
@@ -18,42 +20,30 @@ Pi ships a built-in `openrouter` provider that lists every chat model your key c
 pi install git:github.com/404Mayank/pi-openrouter-free-filter
 ```
 
-If Pi is already running, run `/reload`.
+Then start Pi, or run `/reload` if it's already open, and pick a model with `/model`.
 
-To try it for one session without adding it to your settings:
+**Update:** `pi update git:github.com/404Mayank/pi-openrouter-free-filter`
 
-```sh
-pi -e git:github.com/404Mayank/pi-openrouter-free-filter
-```
+**Uninstall:** `pi remove git:github.com/404Mayank/pi-openrouter-free-filter`
 
-Or from a local clone:
+**Try it for one session** without installing: `pi -e git:github.com/404Mayank/pi-openrouter-free-filter`
 
-```sh
-pi install .
-# or try without installing:
-pi -e ./extensions/openrouter-free-filter.ts
-```
+## Requirements
 
-Once loaded, `/model` and `pi --list-models` show only free OpenRouter chat models.
-
-## What it does
-
-- **Replaces the built-in `openrouter` provider** instead of adding a second one, so `/login openrouter` and `openrouter/...` model references keep working.
-- **Filters strictly to zero-cost text chat models** from OpenRouter's `/models/user` endpoint: `prompt`, `completion`, and any other numeric pricing field present (`request`, `web_search`, and so on) must be `0`, and output must be text-only (image-generation and audio-output entries are skipped). New free models show up automatically on refresh.
-- **Keeps thinking metadata up to date** using Pi's built-in settings for models it already knows, and reading OpenRouter's `reasoning` metadata (`supported_efforts`, `mandatory`) and supported parameters for newer free models.
-- **Caches the catalog for 4 hours** per API key so startup stays fast; changing your API key refreshes on the next run.
+- **Pi.** Tested on 1.12.0. Other versions may work but are untested.
+- **An OpenRouter account**, connected with `/login` → OpenRouter or an API key in `OPENROUTER_API_KEY`.
 
 ## Good to know
 
-- **Paid, image, and decision models are hidden.** Only free chat models are exposed while the extension is active. Older sessions or defaults pointing to a paid OpenRouter model won't restore (though manual overrides in `models.json` still apply on top). Disable or remove the extension to restore the full catalog.
-- **Cold start and offline behavior.** Before the first online refresh (or offline with no cache), it seeds from Pi's built-in free OpenRouter models (15 in Pi 1.12.0). If a refresh fails or returns zero free models, Pi keeps the cached or built-in free list instead of wiping the provider, and `/model` warns about the failure.
-- **Strict price check and cache lag.** If OpenRouter adds a new non-zero price field or flips a model from free to paid, your list updates on the next refresh (up to 4 hours later; there's no manual refresh command, though removing the `openrouter` entry in `~/.pi/agent/models-store.json` forces one).
-- **Shared store entry.** `pi update --models` runs without extensions and writes the stock catalog entry into `models-store.json` until your next online Pi start. If you disable this extension, Pi's built-in OpenRouter provider also reads the cached free-only list until its own next refresh.
-- **Default model.** Prefers `openrouter/free` when present, otherwise the first free model, unless you have a saved default or `/model` selection.
+- **The list is checked again every 4 hours**, when Pi is open, or right away if you change your key. A model that stops being free can stay listed until the next check, so this isn't a spending limit. To force a check, delete the `openrouter` entry in `~/.pi/agent/models-store.json` and restart Pi.
+- **If a check fails**, you keep the last list that worked, or the free models Pi already knows about.
+- **Paid models are gone while this is installed.** A saved session or default that uses one falls back to another model.
+- **Text chat models only.** Models that output images or audio are left out, even free ones.
+- **After uninstalling**, the short list can stay until Pi next refreshes its models. `pi update --models` brings the full list back right away.
 
 ## Maintenance
 
-I built this for my own setup and am sharing it in good faith in case it's useful to someone. I maintain it while I'm using it myself, so active updates may stop down the line if my setup changes — still, feel free to open an issue or pull request, or fork it for your own setup.
+I made this for my own setup and put it here in case it's useful to someone. I'll keep it working for as long as I use it myself. Issues and pull requests are welcome, and feel free to fork it.
 
 ## License
 
