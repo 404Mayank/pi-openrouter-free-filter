@@ -34,16 +34,20 @@ Authenticate the way Pi normally does for OpenRouter:
 
 Then `/model` lists the free models; `pi --list-models` matches. Local try-out: `pi -e ./extensions/openrouter-free-filter.ts`.
 
-## Behaviour and limits
+## Drawbacks, quirks and limits
 
-- **Chat models only:** OpenRouter image and classifier models are not exposed by this provider.
-- **Non-free models disappear.** Saved sessions or `defaultModel` pointing at a paid OpenRouter model will fail to restore and fall back to another model; `openrouter/free` is preferred as the default when present. `models.json` overrides can still add models on top.
-- **`/model` within the 4-hour TTL** shows cached models without a network fetch (Pi's own remote-catalog gating does the same). Stale cache, credential change, cold cache, or `force` fetch.
-- **Cold cache / offline:** seeds from Pi's built-in free list (15 models: `openrouter/free` plus the `:free` ids).
-- **`pi update --models`** (no extensions loaded) rebuilds a built-in-shaped store entry; the next online start refreshes ours, offline falls back to the built-in free list.
-- **An empty free list is treated as a refresh failure** (keeps cached models / built-in free list and reports the error) rather than persisting an empty provider.
-- Built-in openrouter OAuth login, env/stored credentials, and `stream`/api implementations are inherited via the built-in provider; tested with Pi 1.12.0 (`@earendil-works/pi-ai` peer).
-- Persisted extra fields (`version`, `keyHash`) are preserved by Pi's model store today; a future envelope change would fall back to the built-in baseline until the next successful fetch.
+- **Stock Pi already has OpenRouter.** Pi bundles an `openrouter` provider that appears in `/login` and `/model` once a key exists; it lists the full key-scoped catalog (435 chat models for a typical key), including paid ones. This extension **replaces** that provider (same id, composition base) to show only zero-cost chat models. If it fails to load or is disabled, the stock unfiltered catalog returns.
+- **Paid models disappear.** Saved sessions or settings whose model is a paid OpenRouter model fail to restore and fall back to another model; `openrouter/free` is preferred as the default when present. `models.json` overrides can still add models back on top.
+- **Replaces, not augments.** Stock OpenRouter image models (~81) and classifier models (~57) are not exposed (`getAllModels` is chat-only), and the stock per-key personalized catalog wrapper no longer runs for this provider id.
+- **Cold cache / offline.** Seeds from Pi's stock free OpenRouter list (15 models: `openrouter/free` plus `:free` ids). `pi update --models` runs without extensions and writes a builtin-shaped entry to the same store key; the next online start refreshes ours, an offline start falls back to the stock free list.
+- **Shared store key quirk.** While the extension is disabled, the stock OpenRouter provider can read our free-only entry as its personalized catalog until it refreshes; re-enabling the extension ignores builtin-shaped entries until the next fetch.
+- **An empty free list is treated as a failure.** If `/api/v1/models/user` returns rows but none pass the free filter (or the payload is empty/malformed), the refresh throws and keeps the cached/stock free list. For a key with genuinely no free models, that means a warning on every refresh and fallback models that key may not be allowed to call, rather than an intentionally empty provider.
+- **The free filter is strict and price-shape dependent.** Every numeric/string pricing field must be exactly zero (not just `prompt`/`completion`); if OpenRouter adds a new non-zero price field, that model drops out of the list. Non-numeric pricing fields are ignored. Output modalities must be missing or text-only (free audio-output entries are excluded). Free status can change server-side; up to 4h TTL lag.
+- **Thinking metadata for unknown free models is derived heuristically.** For ids present in Pi's built-in catalog, Pi's curated `reasoning`/`thinkingLevelMap` wins. Otherwise it comes from OpenRouter's structured `reasoning` object (`mandatory`, `supported_efforts`) and `supported_parameters`: `mandatory: true` hides `off`; `none` in efforts maps `off` to `"none"`; absent effort lists fall back to Pi's standard `off..high` levels and Pi sends `reasoning.effort: "none"` for `off` under `thinkingFormat: "openrouter"`. If a provider rejects an effort value Pi sends, the request fails.
+- **No manual force refresh.** 4h TTL and Pi passes no `force` flag to extensions; `/model` within the TTL serves the cached list. Refreshes happen on TTL expiry, API-key change (fingerprint), cold cache, or when the store entry is removed.
+- **Store and internals coupling.** Persisted entry carries extra `version` and `keyHash` fields in `models-store`; preserved today by `withKnownModelTypes` spreading the entry, but not part of the documented envelope. Native-provider wiring (spreading `builtinProviders()`, "complete Provider becomes the composition base", `context.stored`/`context.publish`) is documented but tied to Pi internals; tested with Pi 1.12.0.
+- **Errors and TUI.** Refresh errors are thrown after installing cached models so `/model` reports "Could not refresh … using cached models."; the raw `console.warn` is suppressed when stderr is a TTY to avoid drawing over the TUI, so a background startup failure is silent unless surfaced later by `/model` or a discover warning with Pi's 5s timeout.
+- **Chat only.** No image or classifier models exposed.
 
 ## Development
 
